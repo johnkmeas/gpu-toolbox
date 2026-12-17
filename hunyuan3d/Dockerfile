@@ -21,7 +21,9 @@ RUN python3 -m venv /opt/venv/hunyuan3d \
     && python /tmp/prepare.py \
     && pip install -q torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124 \
     && pip install -q --no-build-isolation -r requirements.txt hf_transfer
-RUN pip uninstall -y -q torchaudio 2>/dev/null; python -c "import torch, torchvision; print(torch.__version__)"
+# pytorch-lightning 1.9 still imports pkg_resources, which setuptools 81+ removed.
+RUN pip uninstall -y -q torchaudio 2>/dev/null; pip install -q "setuptools<70" \
+    && python -c "import torch, torchvision, pkg_resources; print(torch.__version__)"
 RUN cd hy3dpaint/custom_rasterizer && pip install -q --no-build-isolation . && rm -rf build
 RUN cd hy3dpaint/DifferentiableRenderer && bash compile_mesh_painter.sh && ls mesh_inpaint_processor*.so
 RUN mkdir -p hy3dpaint/ckpt \
@@ -39,7 +41,7 @@ COPY --from=build /opt /opt
 # symlinked venv Python doesn't find its venv.)
 RUN printf '#!/bin/sh\nexec /opt/venv/hunyuan3d/bin/python "$@"\n' > /usr/local/bin/hunyuan3d-python \
     && chmod +x /usr/local/bin/hunyuan3d-python \
-    && hunyuan3d-python -c "import torch, diffusers, transformers, trimesh, pymeshlab, rembg, xatlas; print('imports ok', torch.__version__)"
+    && hunyuan3d-python -c "import torch, diffusers, transformers, trimesh, pymeshlab, rembg, xatlas, pytorch_lightning, open3d, cupy, omegaconf, timm; print('imports ok', torch.__version__)"
 COPY common/start.sh /start.sh
 ARG VERSION=dev
 RUN echo "hunyuan3d $VERSION" > /opt/toolbox-version
