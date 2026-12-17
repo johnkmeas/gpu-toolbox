@@ -26,7 +26,7 @@ SSH sessions don't see Docker `ENV`, so call the tools by name: `hunyuan3d-pytho
 
 ## Adding a tool
 
-Add `TOOL/Dockerfile` (start from `nvidia/cuda:12.4.1-runtime-ubuntu22.04`, compile in a `-devel` stage if
+Add `TOOL/Dockerfile` (start from an `nvidia/cuda` runtime image, compile in a `-devel` stage if
 needed, copy `common/start.sh`), add `TOOL` to the matrix in `.github/workflows/build.yml`, and push.
 
 ## Licences
